@@ -104,7 +104,7 @@ func isEmptyGenerationFailure(info *relaycommon.RelayInfo, usage *dto.Usage) boo
 // 提前返回会留下预扣额度。消费日志必须使用本函数返回的实际扣费金额。
 //
 // 结算回滚时只扣了预扣额。提交结果未知时保留预扣额和预期扣费金额，供管理员核对。
-func settleUsageQuota(ctx *gin.Context, info *relaycommon.RelayInfo, usage *dto.Usage, quota int, billable bool) (int, map[string]any) {
+func settleUsageQuota(ctx *gin.Context, info *relaycommon.RelayInfo, usage *dto.Usage, quota int, billable bool, tokens int64) (int, map[string]any) {
 	info.EmptyFailure = isEmptyGenerationFailure(info, usage)
 	if info.EmptyFailure && info.HasChannelMeta() && info.ChannelSetting.NoChargeEmptyFailure {
 		quota, billable = 0, false
@@ -127,8 +127,8 @@ func settleUsageQuota(ctx *gin.Context, info *relaycommon.RelayInfo, usage *dto.
 		}
 	}
 	if billable || quota > 0 {
-		model.UpdateUserUsedQuotaAndRequestCount(info.UserId, quota)
-		model.UpdateChannelUsedQuota(info.ChannelId, quota)
+		model.UpdateUserUsedQuotaAndRequestCount(info.UserId, quota, tokens)
+		model.UpdateChannelUsedQuota(info.ChannelId, quota, tokens)
 	}
 	return quota, admin
 }

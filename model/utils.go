@@ -20,12 +20,14 @@ const (
 	BatchUpdateTypeUsedQuota
 	BatchUpdateTypeChannelUsedQuota
 	BatchUpdateTypeRequestCount
+	BatchUpdateTypeUsedTokens
+	BatchUpdateTypeChannelUsedTokens
 	BatchUpdateTypeCount
 )
 
 // Aggregate all counters for one database row, including usage and requests.
 type batchRow struct{ kind, id int }
-type batchDelta struct{ quota, used, requests int }
+type batchDelta struct{ quota, used, requests, tokens int }
 
 var (
 	batchUpdateMu     sync.Mutex
@@ -89,6 +91,12 @@ func addNewRecord(kind, id, value int) {
 	case BatchUpdateTypeRequestCount:
 		row.kind = BatchUpdateTypeUserQuota
 		delta = batchDelta{requests: value}
+	case BatchUpdateTypeUsedTokens:
+		row.kind = BatchUpdateTypeUserQuota
+		delta = batchDelta{tokens: value}
+	case BatchUpdateTypeChannelUsedTokens:
+		row.kind = BatchUpdateTypeChannelUsedQuota
+		delta = batchDelta{tokens: value}
 	}
 	batchUpdateMu.Lock()
 	mergeBatchDelta(row, delta)
@@ -101,6 +109,7 @@ func mergeBatchDelta(row batchRow, delta batchDelta) {
 	v.quota = sumBatchDelta(row.kind, row.id, v.quota, delta.quota)
 	v.used = sumBatchDelta(BatchUpdateTypeUsedQuota, row.id, v.used, delta.used)
 	v.requests = sumBatchDelta(BatchUpdateTypeRequestCount, row.id, v.requests, delta.requests)
+	v.tokens = sumBatchDelta(BatchUpdateTypeUsedTokens, row.id, v.tokens, delta.tokens)
 	batchUpdateStores[row] = v
 }
 
@@ -178,9 +187,9 @@ func flushBatch(ctx context.Context) (retryErr, commitErr error) {
 			case BatchUpdateTypeTokenQuota:
 				err = increaseTokenQuota(tx.Unscoped(), row.id, delta.quota)
 			case BatchUpdateTypeChannelUsedQuota:
-				err = updateChannelUsedQuota(tx, row.id, delta.quota)
+				err = updateChannelUsedQuota(tx, row.id, delta.quota, int64(delta.tokens))
 			case BatchUpdateTypeUserQuota:
-				err = updateUserQuotaUsedQuotaAndRequestCount(tx, row.id, delta.quota, delta.used, delta.requests)
+				err = updateUserQuotaUsedQuotaAndRequestCount(tx, row.id, delta.quota, delta.used, delta.requests, int64(delta.tokens))
 			}
 			if err != nil {
 				return err

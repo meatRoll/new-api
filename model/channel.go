@@ -1078,18 +1078,24 @@ func EditChannelByTag(tag string, newTag *string, modelMapping *string, models *
 	return nil
 }
 
-func UpdateChannelUsedQuota(id int, quota int) {
+func UpdateChannelUsedQuota(id int, quota int, tokens int64) {
 	if common.BatchUpdateEnabled {
 		addNewRecord(BatchUpdateTypeChannelUsedQuota, id, quota)
+		addNewRecord(BatchUpdateTypeChannelUsedTokens, id, int(tokens))
 		return
 	}
-	if err := updateChannelUsedQuota(DB, id, quota); err != nil {
-		common.SysLog(common.LogText("failed to update channel used quota: channel_id=%d, delta_quota=%d, error=%v", id, quota, err))
+	if err := updateChannelUsedQuota(DB, id, quota, tokens); err != nil {
+		common.SysLog(common.LogText("failed to update channel used quota and tokens: channel_id=%d, delta_quota=%d, delta_tokens=%d, error=%v", id, quota, tokens, err))
 	}
 }
 
-func updateChannelUsedQuota(db *gorm.DB, id, quota int) error {
-	return db.Model(&Channel{}).Where("id = ?", id).Update("used_quota", gorm.Expr("used_quota + ?", quota)).Error
+func updateChannelUsedQuota(db *gorm.DB, id, quota int, tokens int64) error {
+	return db.Model(&Channel{}).Where("id = ?", id).Updates(
+		map[string]any{
+			"used_quota":  gorm.Expr("used_quota + ?", quota),
+			"used_tokens": gorm.Expr("used_tokens + ?", tokens),
+		},
+	).Error
 }
 
 func DeleteChannelByStatus(status int64) (int64, error) {

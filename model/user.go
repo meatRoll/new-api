@@ -1451,13 +1451,14 @@ func UpdateUserLastLoginAt(id int) {
 	}
 }
 
-func UpdateUserUsedQuotaAndRequestCount(id int, quota int) {
+func UpdateUserUsedQuotaAndRequestCount(id int, quota int, tokens int64) {
 	if common.BatchUpdateEnabled {
 		addNewRecord(BatchUpdateTypeUsedQuota, id, quota)
 		addNewRecord(BatchUpdateTypeRequestCount, id, 1)
+		addNewRecord(BatchUpdateTypeUsedTokens, id, int(tokens))
 		return
 	}
-	updateUserUsedQuotaAndRequestCount(id, quota, 1)
+	updateUserUsedQuotaAndRequestCount(id, quota, 1, tokens)
 }
 
 // UpdateUserUsedQuota adjusts accumulated usage without changing request count.
@@ -1471,15 +1472,16 @@ func UpdateUserUsedQuota(id int, quota int) {
 	}
 }
 
-func updateUserUsedQuotaAndRequestCount(id int, quota int, count int) {
+func updateUserUsedQuotaAndRequestCount(id int, quota int, count int, tokens int64) {
 	err := DB.Model(&User{}).Where("id = ?", id).Updates(
 		map[string]any{
 			"used_quota":    gorm.Expr("used_quota + ?", quota),
 			"request_count": gorm.Expr("request_count + ?", count),
+			"used_tokens":   gorm.Expr("used_tokens + ?", tokens),
 		},
 	).Error
 	if err != nil {
-		common.SysLog(common.LogText("failed to update user used quota and request count: %s", err.Error()))
+		common.SysLog(common.LogText("failed to update user used quota, request count and tokens: %s", err.Error()))
 		return
 	}
 
@@ -1489,8 +1491,8 @@ func updateUserUsedQuotaAndRequestCount(id int, quota int, count int) {
 	//}
 }
 
-func updateUserQuotaUsedQuotaAndRequestCount(db *gorm.DB, id, quota, usedQuota, requestCount int) error {
-	if quota == 0 && usedQuota == 0 && requestCount == 0 {
+func updateUserQuotaUsedQuotaAndRequestCount(db *gorm.DB, id, quota, usedQuota, requestCount int, usedTokens int64) error {
+	if quota == 0 && usedQuota == 0 && requestCount == 0 && usedTokens == 0 {
 		return nil
 	}
 
@@ -1499,6 +1501,7 @@ func updateUserQuotaUsedQuotaAndRequestCount(db *gorm.DB, id, quota, usedQuota, 
 			"quota":         gorm.Expr("quota + ?", quota),
 			"used_quota":    gorm.Expr("used_quota + ?", usedQuota),
 			"request_count": gorm.Expr("request_count + ?", requestCount),
+			"used_tokens":   gorm.Expr("used_tokens + ?", usedTokens),
 		},
 	).Error
 }
