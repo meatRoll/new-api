@@ -72,6 +72,7 @@ function ChannelCardComponent({
   const priorityCell = renderCell('priority')
   const weightCell = renderCell('weight')
   const balanceCell = renderCell('balance')
+  const tokensCell = renderCell('used_tokens')
   const responseCell = renderCell('response_time')
   const testCell = renderCell('test_time')
 
@@ -134,6 +135,14 @@ function ChannelCardComponent({
                 <dt className={labelClass}>{t('Used / Remaining')}</dt>
                 <dd className='min-w-0 text-sm tabular-nums [&_[data-slot=status-badge]]:!ml-0 [&>div]:ml-0 [&>div]:flex-wrap [&>div]:gap-x-3'>
                   {balanceCell ?? (
+                    <span className='text-muted-foreground'>-</span>
+                  )}
+                </dd>
+              </div>
+              <div className='row-span-2 grid min-w-0 grid-rows-subgrid'>
+                <dt className={labelClass}>{t('Used Tokens')}</dt>
+                <dd className='min-w-0 text-sm tabular-nums'>
+                  {tokensCell ?? (
                     <span className='text-muted-foreground'>-</span>
                   )}
                 </dd>
