@@ -7440,6 +7440,7 @@
     "Used to authenticate with io.net deployment API": "用于 io.net 部署 API 鉴权",
     "Used to authenticate with the worker. Leave blank to keep the existing secret.": "用于与 Worker 进行身份验证。留空以保留现有密钥。",
     "Used to decide the payment flow. Built-in keys include stripe for Stripe and waffo_pancake for Waffo Pancake; other values are sent to Epay as the type parameter.": "用于决定点击后走哪个支付流程。stripe 走 Stripe，waffo_pancake 走 Waffo Pancake；其他值会作为 Epay 的 type 参数提交。",
+    "Used Tokens": "消耗 Token",
     "Used when the channel has no API address.": "渠道未填写 API 地址时使用。",
     "Used:": "已使用：",
     "User": "用户",
@@ -7480,6 +7481,8 @@
     "User registration failed or user ID retrieval failed": "用户注册失败或用户ID获取失败",
     "User selectable": "用户可选",
     "User Subscription Management": "用户订阅管理",
+    "User Token Ranking": "用户 Token 排行",
+    "User Token Trend": "用户 Token 趋势",
     "User updated successfully": "用户更新成功",
     "User Verification": "用户验证",
     "User-Agent include (one per line)": "User-Agent include（每行一个）",
@@ -7861,7 +7864,6 @@
     "Zhipu": "智谱",
     "Zhipu GLM": "智谱GLM",
     "Zhipu V4": "智谱 V4",
-    "Zoom": "缩放",
-    "Used Tokens": "消耗 Token"
+    "Zoom": "缩放"
   }
 }

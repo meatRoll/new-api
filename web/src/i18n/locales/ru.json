@@ -7440,6 +7440,7 @@
     "Used to authenticate with io.net deployment API": "Используется для аутентификации в API развертывания io.net",
     "Used to authenticate with the worker. Leave blank to keep the existing secret.": "Используется для аутентификации с воркером. Оставьте пустым, чтобы сохранить существующий секрет.",
     "Used to decide the payment flow. Built-in keys include stripe for Stripe and waffo_pancake for Waffo Pancake; other values are sent to Epay as the type parameter.": "Определяет платежный сценарий после нажатия. Встроенные ключи: stripe для Stripe и waffo_pancake для Waffo Pancake; остальные значения отправляются в Epay как параметр type.",
+    "Used Tokens": "Использованные токены",
     "Used when the channel has no API address.": "Используется, если у канала не указан адрес API.",
     "Used:": "Использовано:",
     "User": "Пользователь",
@@ -7480,6 +7481,8 @@
     "User registration failed or user ID retrieval failed": "Не удалось зарегистрировать пользователя или получить его ID",
     "User selectable": "Доступно пользователю",
     "User Subscription Management": "Управление подписками пользователя",
+    "User Token Ranking": "Рейтинг токенов пользователя",
+    "User Token Trend": "Тренд токенов пользователя",
     "User updated successfully": "Пользователь успешно обновлен",
     "User Verification": "Проверка пользователя",
     "User-Agent include (one per line)": "User-Agent include (по одному на строку)",
@@ -7861,7 +7864,6 @@
     "Zhipu": "Zhipu",
     "Zhipu GLM": "Zhipu GLM",
     "Zhipu V4": "Zhipu V4",
-    "Zoom": "Zoom",
-    "Used Tokens": "Использованные токены"
+    "Zoom": "Zoom"
   }
 }
