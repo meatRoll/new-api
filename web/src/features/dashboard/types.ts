@@ -31,6 +31,8 @@ export interface QuotaDataItem {
   cache_read_tokens?: number
   cache_creation_tokens?: number
   token_used?: number
+  input_tokens?: number
+  output_tokens?: number
   count?: number
   quota?: number
 }
@@ -202,6 +204,7 @@ export interface DashboardChartPreferences {
   modelAnalyticsChart: ModelAnalyticsChartTab
   defaultTimeRangeDays: number
   defaultTimeGranularity: TimeGranularity
+  defaultModelMetric: ModelAnalyticsMetric
 }
 
 // User analytics selections are held by the dashboard parent so they survive
