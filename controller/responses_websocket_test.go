@@ -878,6 +878,8 @@ func TestResponsesWebSocketInitialUpstreamRejectionRefundsReservation(t *testing
 			preConsumed := make(chan int, 1)
 			tokenID := make(chan int, 1)
 			// Pre-consume no longer estimates completion tokens, so an output-priced expression reserves nothing to refund.
+			// A fixed request fee guarantees a non-zero reservation under the current
+			// input-only tiered pre-consume policy.
 			fixture := newResponsesWSBillingTest(t, `tier("request", fixed(0.002))`, func(ws *websocket.Conn, _ *http.Request) {
 				if _, _, err := ws.ReadMessage(); !assert.NoError(t, err) {
 					return
@@ -904,7 +906,7 @@ func TestResponsesWebSocketInitialUpstreamRejectionRefundsReservation(t *testing
 					}
 				}
 			}))
-			require.NoError(t, fixture.client.WriteMessage(websocket.TextMessage, []byte(`{"type":"response.create","model":"ws-billing","input":"hi","max_output_tokens":10}`)))
+			require.NoError(t, fixture.client.WriteMessage(websocket.TextMessage, []byte(`{"type":"response.create","model":"ws-billing","input":"hi"}`)))
 			rejection := readResponsesWSTestEvent(t, fixture.client)
 			assert.Equal(t, "error", rejection["type"])
 			assert.Equal(t, float64(tc.status), rejection["status"])
