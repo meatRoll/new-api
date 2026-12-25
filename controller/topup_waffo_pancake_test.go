@@ -39,59 +39,45 @@ func TestFormatWaffoPancakeAmount_UsesDisplayPriceString(t *testing.T) {
 
 func TestGetWaffoPancakePayMoney(t *testing.T) {
 	originalUnitPrice := setting.WaffoPancakeUnitPrice
-	originalQuotaDisplayType := operation_setting.GetGeneralSetting().QuotaDisplayType
 	originalDiscounts := make(map[int]float64, len(operation_setting.GetPaymentSetting().AmountDiscount))
 	maps.Copy(originalDiscounts, operation_setting.GetPaymentSetting().AmountDiscount)
 	originalTopupGroupRatio := common.TopupGroupRatio2JSONString()
 
 	t.Cleanup(func() {
 		setting.WaffoPancakeUnitPrice = originalUnitPrice
-		operation_setting.GetGeneralSetting().QuotaDisplayType = originalQuotaDisplayType
 		operation_setting.GetPaymentSetting().AmountDiscount = originalDiscounts
 		require.NoError(t, common.UpdateTopupGroupRatioByJSONString(originalTopupGroupRatio))
 	})
 
 	setting.WaffoPancakeUnitPrice = 2.5
 	operation_setting.GetPaymentSetting().AmountDiscount = map[int]float64{
-		10:                           0.8,
-		int(common.QuotaPerUnit * 3): 0.5,
-		20:                           0,
+		10: 0.8,
+		20: 0,
 	}
 	require.NoError(t, common.UpdateTopupGroupRatioByJSONString(`{"default":1,"vip":1.2}`))
 
 	testCases := []struct {
-		name             string
-		amount           int64
-		group            string
-		quotaDisplayType string
-		expected         float64
+		name     string
+		amount   int64
+		group    string
+		expected float64
 	}{
 		{
-			name:             "currency display applies unit price group ratio and discount",
-			amount:           10,
-			group:            "vip",
-			quotaDisplayType: operation_setting.QuotaDisplayTypeUSD,
-			expected:         24,
+			name:     "applies unit price group ratio and discount",
+			amount:   10,
+			group:    "vip",
+			expected: 24,
 		},
 		{
-			name:             "tokens display converts quota to display units before pricing",
-			amount:           int64(common.QuotaPerUnit * 3),
-			group:            "vip",
-			quotaDisplayType: operation_setting.QuotaDisplayTypeTokens,
-			expected:         4.5,
-		},
-		{
-			name:             "non-positive discount falls back to no discount",
-			amount:           20,
-			group:            "default",
-			quotaDisplayType: operation_setting.QuotaDisplayTypeUSD,
-			expected:         50,
+			name:     "non-positive discount falls back to no discount",
+			amount:   20,
+			group:    "default",
+			expected: 50,
 		},
 	}
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			operation_setting.GetGeneralSetting().QuotaDisplayType = tc.quotaDisplayType
 			quantity, err := parseTopUpQuantity(tc.amount)
 			require.NoError(t, err)
 			actual := quantity.payMoney(setting.WaffoPancakeUnitPrice, tc.group)

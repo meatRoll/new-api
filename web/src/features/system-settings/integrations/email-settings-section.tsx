@@ -35,7 +35,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Switch } from '@/components/ui/switch'
-import { getCurrencyDisplay, getCurrencyLabel } from '@/lib/currency'
+import { getCurrencyLabel } from '@/lib/currency'
 import { parseQuotaFromDollars, quotaUnitsToDollars } from '@/lib/format'
 import { handleServerError } from '@/lib/handle-server-error'
 
@@ -102,7 +102,6 @@ export function EmailSettingsSection({
       'QuotaRemindEnabled',
     ],
   })
-  const tokensOnly = getCurrencyDisplay().meta.kind === 'tokens'
   const isSaving = form.formState.isSubmitting || updateOption.isPending
   useResetForm(form, isSaving ? undefined : initialValues)
 
@@ -622,7 +621,7 @@ export function EmailSettingsSection({
                           autoComplete='off'
                           type='number'
                           min={0}
-                          step={tokensOnly ? 1 : 0.000001}
+                          step={0.000001}
                           {...field}
                           onChange={(event) =>
                             field.onChange(event.target.value)

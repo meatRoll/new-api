@@ -29,7 +29,10 @@ import {
   test,
 } from 'vitest'
 
-import { useSystemConfigStore } from '@/stores/system-config-store'
+import {
+  DEFAULT_CURRENCY_CONFIG,
+  useSystemConfigStore,
+} from '@/stores/system-config-store'
 
 import { LogCostDisplay } from '../log-cost-display'
 
@@ -115,7 +118,9 @@ describe('log cost display', () => {
 
     expect(screen.getByText('$0.025')).toBeVisible()
     expect(screen.getByRole('img', { name: 'Subscription' })).toBeVisible()
-    expect(screen.queryByRole('img', { name: 'Wallet' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('img', { name: 'Wallet' })
+    ).not.toBeInTheDocument()
   })
 
   test('keeps legacy cost visible without inventing a funding source', () => {
@@ -229,5 +234,21 @@ describe('log cost display', () => {
     expect(
       screen.getByRole('img', { name: 'Includes tool-call surcharge' })
     ).toHaveAttribute('data-tool-surcharge-indicator', 'true')
+  })
+
+  test('shows billed cost in the configured CNY currency', () => {
+    useSystemConfigStore.getState().setConfig({
+      currency: {
+        ...DEFAULT_CURRENCY_CONFIG,
+        quotaPerUnit: 500000,
+        quotaDisplayType: 'CNY',
+        usdExchangeRate: 7,
+      },
+    })
+
+    renderCost({ quota: 2857500, other: { billing_source: 'wallet' } })
+
+    expect(screen.getByText('¥40.005')).toBeVisible()
+    expect(screen.queryByText('2857500')).not.toBeInTheDocument()
   })
 })

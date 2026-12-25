@@ -450,14 +450,9 @@ func updateOptionMap(key string, value string) (err error) {
 		case "LogConsumeEnabled":
 			common.LogConsumeEnabled = boolValue
 		case "DisplayInCurrencyEnabled":
-			// 兼容旧字段：同步到新配置 general_setting.quota_display_type（运行时生效）
-			// true -> USD, false -> TOKENS
-			newVal := "USD"
-			if !boolValue {
-				newVal = "TOKENS"
-			}
+			// 兼容旧字段：已移除仅限 Token 模式，统一回落为 USD
 			if cfg := config.GlobalConfig.Get("general_setting"); cfg != nil {
-				_ = config.UpdateConfigFromMap(cfg, map[string]string{"quota_display_type": newVal})
+				_ = config.UpdateConfigFromMap(cfg, map[string]string{"quota_display_type": "USD"})
 			}
 		case "DisplayTokenStatEnabled":
 			common.DisplayTokenStatEnabled = boolValue
@@ -736,6 +731,10 @@ func handleConfigUpdate(key, value string) bool {
 	cfg := config.GlobalConfig.Get(configName)
 	if cfg == nil {
 		return false // 未注册的配置
+	}
+
+	if configName == "general_setting" && configKey == "quota_display_type" && value == "TOKENS" {
+		value = "USD"
 	}
 
 	// 更新配置

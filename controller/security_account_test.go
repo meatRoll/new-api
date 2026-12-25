@@ -420,7 +420,7 @@ func TestSecurityAccountProfileReadsPasswordStatusInOneQuery(t *testing.T) {
 		}
 		t.Run(name, func(t *testing.T) {
 			user, identity := setupSecurityEnrollmentTest(t)
-			updates := map[string]any{"access_token": "private-profile-token", "remark": "private-profile-remark"}
+			updates := map[string]any{"access_token": "private-profile-token", "remark": "private-profile-remark", "used_tokens": int64(4321)}
 			if !hasPassword {
 				updates["password"] = ""
 			}
@@ -438,6 +438,7 @@ func TestSecurityAccountProfileReadsPasswordStatusInOneQuery(t *testing.T) {
 			assert.Empty(t, profile.Remark)
 			assert.Equal(t, user.AuthVersion, profile.AuthVersion)
 			assert.Equal(t, user.Group, profile.Group)
+			assert.Equal(t, int64(4321), profile.UsedTokens)
 			require.NoError(t, model.DB.Callback().Query().Remove("profile_query_count"))
 
 			response := securityEnrollmentRequest(http.MethodGet, "/api/user/self", "", "", identity, GetSelf)
@@ -448,6 +449,7 @@ func TestSecurityAccountProfileReadsPasswordStatusInOneQuery(t *testing.T) {
 			require.NoError(t, common.Unmarshal(response.Body.Bytes(), &result))
 			require.True(t, result.Success, response.Body.String())
 			assert.Equal(t, hasPassword, result.Data["has_password"])
+			assert.Equal(t, float64(4321), result.Data["used_tokens"])
 			assert.NotContains(t, result.Data, "password")
 			assert.NotContains(t, result.Data, "access_token")
 			assert.NotContains(t, result.Data, "remark")
@@ -457,6 +459,7 @@ func TestSecurityAccountProfileReadsPasswordStatusInOneQuery(t *testing.T) {
 			_, refreshed, err := service.RefreshLoginSession(bundle.RefreshToken, "", "127.0.0.1", "profile-test")
 			require.NoError(t, err)
 			assert.Equal(t, hasPassword, refreshed.HasPassword)
+			assert.Equal(t, int64(4321), refreshed.UsedTokens)
 			assert.Empty(t, refreshed.Password)
 			assert.Nil(t, refreshed.AccessToken)
 		})

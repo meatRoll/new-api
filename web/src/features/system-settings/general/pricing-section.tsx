@@ -62,10 +62,9 @@ const createPricingSchema = (t: (key: string) => string) =>
       USDExchangeRate: z.coerce
         .number()
         .min(0.0001, t('Exchange rate must be greater than 0')),
-      DisplayInCurrencyEnabled: z.boolean(),
       DisplayTokenStatEnabled: z.boolean(),
       general_setting: z.object({
-        quota_display_type: z.enum(['USD', 'CNY', 'TOKENS', 'CUSTOM']),
+        quota_display_type: z.enum(['USD', 'CNY', 'CUSTOM']),
         custom_currency_symbol: z.string().max(8).optional(),
         custom_currency_exchange_rate: z.coerce
           .number()
@@ -136,13 +135,9 @@ export function PricingSection({ defaultValues }: PricingSectionProps) {
       },
     })
 
-  const displayType =
-    form.watch('general_setting.quota_display_type') ?? 'TOKENS'
-  const displayInCurrencyEnabled = form.watch('DisplayInCurrencyEnabled')
+  const displayType = form.watch('general_setting.quota_display_type') ?? 'USD'
   const showQuotaPerUnit =
-    displayType === 'TOKENS' ||
     defaultValues.QuotaPerUnit !== DEFAULT_CURRENCY_CONFIG.quotaPerUnit
-  const showDisplayInCurrencyOption = displayInCurrencyEnabled === false
   const exchangeRateLabel =
     displayType === 'CNY' ? t('CNY per USD') : t('USD Exchange Rate')
 
@@ -198,7 +193,6 @@ export function PricingSection({ defaultValues }: PricingSectionProps) {
                       { value: 'USD', label: t('USD') },
                       { value: 'CNY', label: t('CNY') },
                       { value: 'CUSTOM', label: t('Custom Currency') },
-                      { value: 'TOKENS', label: t('Tokens Only') },
                     ]}
                     value={field.value}
                     onValueChange={field.onChange}
@@ -215,9 +209,6 @@ export function PricingSection({ defaultValues }: PricingSectionProps) {
                         <SelectItem value='CUSTOM'>
                           {t('Custom Currency')}
                         </SelectItem>
-                        <SelectItem value='TOKENS'>
-                          {t('Tokens Only')}
-                        </SelectItem>
                       </SelectGroup>
                     </SelectContent>
                   </Select>
@@ -229,30 +220,28 @@ export function PricingSection({ defaultValues }: PricingSectionProps) {
               )}
             />
 
-            {displayType !== 'TOKENS' && (
-              <FormField
-                control={form.control}
-                name='USDExchangeRate'
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{exchangeRateLabel}</FormLabel>
-                    <FormControl>
-                      <Input
-                        type='number'
-                        step='0.01'
-                        {...safeNumberFieldProps(field)}
-                      />
-                    </FormControl>
-                    <FormDescription>
-                      {t(
-                        'Real exchange rate between USD and your payment gateway currency'
-                      )}
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
+            <FormField
+              control={form.control}
+              name='USDExchangeRate'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{exchangeRateLabel}</FormLabel>
+                  <FormControl>
+                    <Input
+                      type='number'
+                      step='0.01'
+                      {...safeNumberFieldProps(field)}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    {t(
+                      'Real exchange rate between USD and your payment gateway currency'
+                    )}
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             {displayType === 'CUSTOM' && (
               <div className='grid gap-4 sm:grid-cols-2'>
@@ -313,33 +302,6 @@ export function PricingSection({ defaultValues }: PricingSectionProps) {
                   )}
                 />
               </div>
-            )}
-
-            {showDisplayInCurrencyOption && (
-              <FormField
-                control={form.control}
-                name='DisplayInCurrencyEnabled'
-                render={({ field }) => (
-                  <SettingsSwitchItem>
-                    <SettingsSwitchContent>
-                      <FormLabel>{t('Display in Currency')}</FormLabel>
-                      <FormDescription>
-                        {displayType === 'TOKENS'
-                          ? t(
-                              'Tokens-only mode will show raw quota values regardless of this toggle.'
-                            )
-                          : t('Show prices in currency instead of quota.')}
-                      </FormDescription>
-                    </SettingsSwitchContent>
-                    <FormControl>
-                      <Switch
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
-                    </FormControl>
-                  </SettingsSwitchItem>
-                )}
-              />
             )}
 
             <FormField

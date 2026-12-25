@@ -196,10 +196,6 @@ func unroundedTopUpQuantity(amount int64) (topUpQuantity, error) {
 	rate := decimal.NewFromFloat(common.QuotaPerUnit)
 	units := decimal.NewFromInt(amount)
 	credit := units.Mul(rate)
-	if operation_setting.GetQuotaDisplayType() == operation_setting.QuotaDisplayTypeTokens {
-		credit = units
-		units = credit.Div(rate)
-	}
 	return topUpQuantity{requested: amount, units: units, unroundedQuota: credit}, nil
 }
 
@@ -210,10 +206,9 @@ func parseTopUpQuantity(amount int64) (topUpQuantity, error) {
 	}
 	quota, err := common.WalletQuotaFromDecimalStrict(q.unroundedQuota)
 	if err != nil {
-		maximum := decimal.NewFromInt(common.MaxWalletQuota)
-		if operation_setting.GetQuotaDisplayType() != operation_setting.QuotaDisplayTypeTokens {
-			maximum = maximum.Div(decimal.NewFromFloat(common.QuotaPerUnit)).Floor()
-		}
+		maximum := decimal.NewFromInt(common.MaxWalletQuota).
+			Div(decimal.NewFromFloat(common.QuotaPerUnit)).
+			Floor()
 		return topUpQuantity{}, common.NewMessage("Top-up amount cannot exceed {{max}}", map[string]any{"max": maximum.IntPart()})
 	}
 	if quota <= 0 {
@@ -282,20 +277,8 @@ func (q topUpQuantity) payMoney(unitPrice float64, group string) float64 {
 }
 
 // Epay and Stripe configure minima in price units. Waffo and Pancake
-// already store the minimum in the request unit, including raw tokens.
+// already store the minimum in the request unit.
 func minimumTopUp(minTopup int) int64 {
-	if !(common.QuotaPerUnit > 0) || math.IsInf(common.QuotaPerUnit, 0) {
-		return common.MaxWalletQuota
-	}
-	if operation_setting.GetQuotaDisplayType() == operation_setting.QuotaDisplayTypeTokens {
-		dMinTopup := decimal.NewFromInt(int64(minTopup))
-		dQuotaPerUnit := decimal.NewFromFloat(common.QuotaPerUnit)
-		quota, err := common.WalletQuotaFromDecimalStrict(dMinTopup.Mul(dQuotaPerUnit).Ceil())
-		if err != nil {
-			return common.MaxWalletQuota
-		}
-		minTopup = quota
-	}
 	return int64(minTopup)
 }
 

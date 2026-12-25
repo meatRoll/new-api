@@ -27,6 +27,7 @@ import zh from '@/i18n/locales/zh.json'
 import { api } from '@/lib/api'
 import {
   DEFAULT_CURRENCY_CONFIG,
+  type CurrencyDisplayType,
   useSystemConfigStore,
 } from '@/stores/system-config-store'
 
@@ -77,7 +78,7 @@ it('translates billing history statuses and updates them when the language chang
   }
 })
 
-it('shows the credited token quantity after the conversion rate changes', async ({
+it('shows the recorded order amount after the conversion rate changes', async ({
   onTestFinished,
 }) => {
   const previous = useSystemConfigStore.getState().config
@@ -85,7 +86,7 @@ it('shows the credited token quantity after the conversion rate changes', async 
   useSystemConfigStore.getState().setConfig({
     currency: {
       ...DEFAULT_CURRENCY_CONFIG,
-      quotaDisplayType: 'TOKENS',
+      quotaDisplayType: 'TOKENS' as unknown as CurrencyDisplayType,
       quotaPerUnit: 1000000,
     },
   })
@@ -115,7 +116,8 @@ it('shows the credited token quantity after the conversion rate changes', async 
     </I18nextProvider>
   )
   await screen.findByText('fractional-order')
-  expect(screen.getByText('750000')).toBeVisible()
+  expect(screen.getByText('$1.5')).toBeVisible()
+  expect(screen.queryByText('750000')).not.toBeInTheDocument()
 })
 
 it.each([

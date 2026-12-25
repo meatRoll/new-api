@@ -30,7 +30,7 @@ var stripeAdaptor = &StripeAdaptor{}
 
 // StripePayRequest represents a payment request for Stripe checkout.
 type StripePayRequest struct {
-	// Amount uses the configured display unit, including raw tokens in TOKENS mode.
+	// Amount uses the configured display unit.
 	Amount int64 `json:"amount"`
 	// PaymentMethod specifies the payment method (e.g., "stripe").
 	PaymentMethod string `json:"payment_method"`
@@ -65,14 +65,9 @@ func quoteStripeTopUp(amount int64, group string) (stripeTopUpQuote, error) {
 	if err != nil {
 		return stripeTopUpQuote{}, err
 	}
-	// The limit is expressed in price units even when the request uses tokens.
 	const maxUnits = 10000
 	if q.units.GreaterThan(decimal.NewFromInt(maxUnits)) {
-		maximum := int64(maxUnits)
-		if operation_setting.GetQuotaDisplayType() == operation_setting.QuotaDisplayTypeTokens {
-			maximum = decimal.NewFromInt(maxUnits).Mul(decimal.NewFromFloat(common.QuotaPerUnit)).Floor().IntPart()
-		}
-		return stripeTopUpQuote{}, common.NewMessage("Top-up amount cannot exceed {{max}}", map[string]any{"max": maximum})
+		return stripeTopUpQuote{}, common.NewMessage("Top-up amount cannot exceed {{max}}", map[string]any{"max": maxUnits})
 	}
 	unitPrice := setting.StripeUnitPrice
 	ratio, total := q.paymentTerms(unitPrice, group)

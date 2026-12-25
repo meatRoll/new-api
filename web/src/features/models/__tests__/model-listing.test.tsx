@@ -819,39 +819,29 @@ it('keeps an active visibility filter when its server result is empty', async ()
   })
 })
 
-it.each([
-  { type: 'CUSTOM' as const, caption: '🐱 / 1M tokens' },
-  { type: 'TOKENS' as const, caption: 'USD / 1M tokens' },
-])(
-  'uses one currency caption in $type mode without replacing prices with quota counts',
-  async ({ type, caption }) => {
-    useSystemConfigStore.getState().setConfig({
-      currency: {
-        ...DEFAULT_CURRENCY_CONFIG,
-        quotaDisplayType: type,
-        customCurrencySymbol: '🐱',
-        customCurrencyExchangeRate: 1,
+it('uses one custom currency caption without replacing prices with quota counts', async () => {
+  useSystemConfigStore.getState().setConfig({
+    currency: {
+      ...DEFAULT_CURRENCY_CONFIG,
+      quotaDisplayType: 'CUSTOM',
+      customCurrencySymbol: '🐱',
+      customCurrencyExchangeRate: 1,
+    },
+  })
+  await renderList([channel], {
+    pricing: [
+      {
+        model_name: channel.model_name,
+        version: 'v1',
+        configured: {},
+        effective: { ModelRatio: 0.25, CompletionRatio: 2 },
       },
-    })
-    await renderList([channel], {
-      pricing: [
-        {
-          model_name: channel.model_name,
-          version: 'v1',
-          configured: {},
-          effective: { ModelRatio: 0.25, CompletionRatio: 2 },
-        },
-      ],
-    })
-    const button = screen.getByRole('button', {
-      name: 'View pricing for channel-only',
-    })
-    expect(button.textContent?.replaceAll(/\s/g, '')).toContain(
-      'Input0.5Output1'
-    )
-    expect(within(button).getByText(caption)).toBeVisible()
-    if (type === 'CUSTOM') {
-      expect(button.textContent?.match(/🐱/g)).toHaveLength(1)
-    }
-  }
-)
+    ],
+  })
+  const button = screen.getByRole('button', {
+    name: 'View pricing for channel-only',
+  })
+  expect(button.textContent?.replaceAll(/\s/g, '')).toContain('Input0.5Output1')
+  expect(within(button).getByText('🐱 / 1M tokens')).toBeVisible()
+  expect(button.textContent?.match(/🐱/g)).toHaveLength(1)
+})
