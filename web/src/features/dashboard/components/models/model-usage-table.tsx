@@ -29,7 +29,7 @@ import {
   type ModelUsageRow,
 } from '@/features/dashboard/lib/model-usage'
 import type { QuotaDataItem } from '@/features/dashboard/types'
-import { formatNumber, formatQuota } from '@/lib/format'
+import { formatBillingQuota, formatNumber } from '@/lib/format'
 
 interface ModelUsageTableProps {
   data: QuotaDataItem[]
@@ -95,7 +95,7 @@ export function ModelUsageTable(props: ModelUsageTableProps) {
         header: t('Quota'),
         className: tableStyles.compactHeaderCellRight,
         cellClassName: tableStyles.compactNumericCell,
-        cell: (row: ModelUsageRow) => formatQuota(row.quota),
+        cell: (row: ModelUsageRow) => formatBillingQuota(row.quota),
       },
     ],
     [t]

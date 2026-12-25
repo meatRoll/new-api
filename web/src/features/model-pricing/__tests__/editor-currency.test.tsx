@@ -742,23 +742,18 @@ it.each([0, -1, Infinity, Number.NaN, undefined])(
   }
 )
 
-it.each(['USD', 'TOKENS'] as const)(
-  'offers only USD when the site uses %s',
-  async (type) => {
-    usePricingPreferencesStore.setState({ currency: 'site' })
-    useSystemConfigStore.getState().setConfig({
-      currency: { ...DEFAULT_CURRENCY_CONFIG, quotaDisplayType: type },
-    })
-    renderEditor()
-    await userEvent.click(
-      screen.getByRole('combobox', { name: 'Pricing currency' })
-    )
-    expect(screen.getAllByRole('option')).toHaveLength(1)
-    expect(
-      screen.getByRole('option', { name: 'US dollar (USD)' })
-    ).toBeVisible()
-  }
-)
+it('offers only USD when the site uses USD', async () => {
+  usePricingPreferencesStore.setState({ currency: 'site' })
+  useSystemConfigStore.getState().setConfig({
+    currency: { ...DEFAULT_CURRENCY_CONFIG, quotaDisplayType: 'USD' },
+  })
+  renderEditor()
+  await userEvent.click(
+    screen.getByRole('combobox', { name: 'Pricing currency' })
+  )
+  expect(screen.getAllByRole('option')).toHaveLength(1)
+  expect(screen.getByRole('option', { name: 'US dollar (USD)' })).toBeVisible()
+})
 
 it('blocks a non-finite conversion and allows saving after the amount is corrected', async () => {
   useSystemConfigStore.getState().setConfig({

@@ -6,7 +6,6 @@ import "github.com/QuantumNous/new-api/setting/config"
 const (
 	QuotaDisplayTypeUSD    = "USD"
 	QuotaDisplayTypeCNY    = "CNY"
-	QuotaDisplayTypeTokens = "TOKENS"
 	QuotaDisplayTypeCustom = "CUSTOM"
 )
 
@@ -14,7 +13,7 @@ type GeneralSetting struct {
 	DocsLink            string `json:"docs_link"`
 	PingIntervalEnabled bool   `json:"ping_interval_enabled"`
 	PingIntervalSeconds int    `json:"ping_interval_seconds"`
-	// 当前站点额度展示类型：USD / CNY / TOKENS
+	// 当前站点额度展示类型：USD / CNY / CUSTOM
 	QuotaDisplayType string `json:"quota_display_type"`
 	// 自定义货币符号，用于 CUSTOM 展示类型
 	CustomCurrencySymbol string `json:"custom_currency_symbol"`
@@ -27,7 +26,7 @@ var generalSetting = GeneralSetting{
 	DocsLink:                   "https://docs.newapi.pro",
 	PingIntervalEnabled:        false,
 	PingIntervalSeconds:        60,
-	QuotaDisplayType:           QuotaDisplayTypeTokens,
+	QuotaDisplayType:           QuotaDisplayTypeUSD,
 	CustomCurrencySymbol:       "¤",
 	CustomCurrencyExchangeRate: 1.0,
 }
@@ -41,26 +40,24 @@ func GetGeneralSetting() *GeneralSetting {
 	return &generalSetting
 }
 
-// IsCurrencyDisplay 是否以货币形式展示（美元或人民币）
-func IsCurrencyDisplay() bool {
-	return generalSetting.QuotaDisplayType != QuotaDisplayTypeTokens
-}
-
 // IsCNYDisplay 是否以人民币展示
 func IsCNYDisplay() bool {
-	return generalSetting.QuotaDisplayType == QuotaDisplayTypeCNY
+	return GetQuotaDisplayType() == QuotaDisplayTypeCNY
 }
 
-// GetQuotaDisplayType 返回额度展示类型
+// GetQuotaDisplayType 返回额度展示类型，历史无效配置（包括已移除的 TOKENS）回落为 USD
 func GetQuotaDisplayType() string {
-	return generalSetting.QuotaDisplayType
+	switch generalSetting.QuotaDisplayType {
+	case QuotaDisplayTypeCNY, QuotaDisplayTypeCustom:
+		return generalSetting.QuotaDisplayType
+	default:
+		return QuotaDisplayTypeUSD
+	}
 }
 
 // GetCurrencySymbol 返回当前展示类型对应符号
 func GetCurrencySymbol() string {
-	switch generalSetting.QuotaDisplayType {
-	case QuotaDisplayTypeUSD:
-		return "$"
+	switch GetQuotaDisplayType() {
 	case QuotaDisplayTypeCNY:
 		return "¥"
 	case QuotaDisplayTypeCustom:
@@ -69,15 +66,13 @@ func GetCurrencySymbol() string {
 		}
 		return "¤"
 	default:
-		return ""
+		return "$"
 	}
 }
 
-// GetUsdToCurrencyRate 返回 1 USD = X <currency> 的 X（TOKENS 不适用）
+// GetUsdToCurrencyRate 返回 1 USD = X <currency> 的 X
 func GetUsdToCurrencyRate(usdToCny float64) float64 {
-	switch generalSetting.QuotaDisplayType {
-	case QuotaDisplayTypeUSD:
-		return 1
+	switch GetQuotaDisplayType() {
 	case QuotaDisplayTypeCNY:
 		return usdToCny
 	case QuotaDisplayTypeCustom:

@@ -49,6 +49,7 @@ import { formatTimestampToDate } from '@/lib/format'
 import { useAuthStore } from '@/stores/auth-store'
 import {
   DEFAULT_CURRENCY_CONFIG,
+  type CurrencyDisplayType,
   useSystemConfigStore,
 } from '@/stores/system-config-store'
 
@@ -416,22 +417,25 @@ it('updates the header unit and converted amounts together when currency setting
   }
 })
 
-it('labels raw quota mode as tokens without introducing a currency symbol', () => {
+it('renders a legacy token display configuration as USD currency', () => {
   useSystemConfigStore.getState().setConfig({
-    currency: { ...DEFAULT_CURRENCY_CONFIG, quotaDisplayType: 'TOKENS' },
+    currency: {
+      ...DEFAULT_CURRENCY_CONFIG,
+      quotaDisplayType: 'TOKENS' as unknown as CurrencyDisplayType,
+    },
   })
   render(
     <I18nextProvider i18n={i18n}>
-      <QuotaTable remaining={100} used={200} />
+      <QuotaTable remaining={500000} used={1000000} />
     </I18nextProvider>
   )
   expect(
-    screen.getByRole('columnheader', { name: 'Available Balance (Tokens)' })
+    screen.getByRole('columnheader', { name: 'Available Balance ($)' })
   ).toBeInTheDocument()
   expect(
-    within(screen.getAllByRole('cell')[0]).getByText('100')
+    within(screen.getAllByRole('cell')[0]).getByText('1')
   ).toBeInTheDocument()
   expect(
-    within(screen.getAllByRole('cell')[0]).getByText('200')
+    within(screen.getAllByRole('cell')[0]).getByText('2')
   ).toBeInTheDocument()
 })

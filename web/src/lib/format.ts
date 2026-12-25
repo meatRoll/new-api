@@ -19,10 +19,12 @@ For commercial licensing, please contact support@quantumnous.com
 import dayjs from '@/lib/dayjs'
 
 import {
+  formatBillingCurrencyFromUSD,
   formatCurrencyFromUSD,
   formatQuotaWithCurrency,
   getCurrencyDisplay,
   getCurrencyFractionDigits,
+  type CurrencyFormatOptions,
 } from './currency'
 
 // ============================================================================
@@ -85,16 +87,7 @@ export function parseQuotaFromDollars(amount: number): number {
   if (!Number.isFinite(amount)) return 0
 
   const { config, meta } = getCurrencyDisplay()
-
-  // Tokens-only or raw quota mode
-  if (meta.kind === 'tokens') {
-    return Math.round(amount)
-  }
-
-  const exchangeRate =
-    meta.kind === 'currency' || meta.kind === 'custom' ? meta.exchangeRate : 1
-
-  const usdAmount = exchangeRate > 0 ? amount / exchangeRate : amount
+  const usdAmount = meta.exchangeRate > 0 ? amount / meta.exchangeRate : amount
 
   return Math.round(usdAmount * config.quotaPerUnit)
 }
@@ -113,10 +106,6 @@ function quotaUnitsToDisplayAmount(
   quotaPerUnit: number,
   meta: ReturnType<typeof getCurrencyDisplay>['meta']
 ): number {
-  if (meta.kind === 'tokens') {
-    return units
-  }
-
   return (units / quotaPerUnit) * meta.exchangeRate
 }
 
@@ -128,20 +117,11 @@ export function quotaUnitsToEditableAmount(units: number): number {
   const { config, meta } = getCurrencyDisplay()
   const amount = quotaUnitsToDisplayAmount(units, config.quotaPerUnit, meta)
 
-  if (meta.kind === 'tokens') {
-    return Math.round(amount)
-  }
-
   return Number(amount.toFixed(getCurrencyFractionDigits(amount)))
 }
 
 /** Return the input step matching the configured editable quota precision. */
 export function getEditableQuotaStep(): number {
-  const { meta } = getCurrencyDisplay()
-  if (meta.kind === 'tokens') {
-    return 1
-  }
-
   return 10 ** -getCurrencyFractionDigits(0)
 }
 
@@ -231,11 +211,23 @@ export function formatTimeStr(date: Date): string {
 }
 
 /**
- * Format quota for usage logs with higher precision
- * Uses 6 decimal places to show very small costs accurately
+ * Format raw quota units as a billing amount in the configured currency.
+ */
+export function formatBillingQuota(
+  quota: number,
+  options?: CurrencyFormatOptions
+): string {
+  const { config } = getCurrencyDisplay()
+  return formatBillingCurrencyFromUSD(quota / config.quotaPerUnit, options)
+}
+
+/**
+ * Format quota for usage logs with higher precision.
+ * Uses 6 decimal places to show very small costs accurately.
+ * Costs are always displayed in currency, separate from token usage counts.
  */
 export function formatLogQuota(quota: number): string {
-  return formatQuotaWithCurrency(quota, {
+  return formatBillingQuota(quota, {
     digitsLarge: 4,
     digitsSmall: 6,
     abbreviate: false,

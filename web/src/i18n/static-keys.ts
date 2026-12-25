@@ -336,7 +336,6 @@ export const STATIC_I18N_KEYS = [
 
   // User management (interpolated keys)
   'Remaining Quota ({{currency}})',
-  'Enter quota in tokens',
   'Enter quota in {{currency}}',
 
   // Setup wizard — steps

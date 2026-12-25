@@ -30,6 +30,7 @@ import {
 import {
   STATUS_QUERY_KEY,
   ensureStatus,
+  mapStatusDataToConfig,
   statusQueryOptions,
 } from '@/lib/status-query'
 import { useSystemConfigStore } from '@/stores/system-config-store'
@@ -87,6 +88,14 @@ afterEach(() => {
   apiClient.get = originalGet
   window.localStorage.clear()
   useSystemConfigStore.setState(useSystemConfigStore.getInitialState(), true)
+})
+
+test('maps a legacy TOKENS display type to USD', () => {
+  const mapped = mapStatusDataToConfig({
+    quota_display_type: 'TOKENS',
+    display_in_currency: false,
+  })
+  expect(mapped.currency?.quotaDisplayType).toBe('USD')
 })
 
 describe('shared status query deduplication', () => {

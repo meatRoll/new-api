@@ -20,54 +20,31 @@ import (
 
 func TestTopUpQuotaValidation(t *testing.T) {
 	oldQuotaPerUnit := common.QuotaPerUnit
-	oldDisplayType := operation_setting.GetGeneralSetting().QuotaDisplayType
 	common.QuotaPerUnit = 500000
 	t.Cleanup(func() {
 		common.QuotaPerUnit = oldQuotaPerUnit
-		operation_setting.GetGeneralSetting().QuotaDisplayType = oldDisplayType
 	})
 
 	testCases := []struct {
-		name        string
-		displayType string
-		amount      int64
-		wantQuota   int
-		wantErr     bool
+		name      string
+		amount    int64
+		wantQuota int
 	}{
 		{
-			name:        "currency amount below limit",
-			displayType: operation_setting.QuotaDisplayTypeUSD,
-			amount:      4294,
-			wantQuota:   2_147_000_000,
+			name:      "currency amount below limit",
+			amount:    4294,
+			wantQuota: 2_147_000_000,
 		},
 		{
-			name:        "currency amount above limit",
-			displayType: operation_setting.QuotaDisplayTypeUSD,
-			amount:      4295,
-			wantQuota:   2_147_500_000,
-		},
-		{
-			name:        "token amount preserves settlement truncation",
-			displayType: operation_setting.QuotaDisplayTypeTokens,
-			amount:      2_147_500_000,
-			wantQuota:   2_147_500_000,
-		},
-		{
-			name:        "token amount above legacy int32 range",
-			displayType: operation_setting.QuotaDisplayTypeTokens,
-			amount:      4_294_500_000,
-			wantQuota:   4_294_500_000,
+			name:      "currency amount above limit",
+			amount:    4295,
+			wantQuota: 2_147_500_000,
 		},
 	}
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			operation_setting.GetGeneralSetting().QuotaDisplayType = tc.displayType
 			quota, err := getTopUpQuota(tc.amount)
-			if tc.wantErr {
-				require.Error(t, err)
-				return
-			}
 			require.NoError(t, err)
 			assert.Equal(t, tc.wantQuota, quota)
 		})
