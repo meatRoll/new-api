@@ -351,7 +351,7 @@ export function processChartData(
     (sum, x) => sum + (Number(x.quota) || 0),
     0
   )
-  const totalTokensRaw = Array.from(modelTotalsMap.values()).reduce(
+  const totalTokensRaw = [...modelTotalsMap.values()].reduce(
     (sum, x) => sum + (Number(x.tokens) || 0),
     0
   )
@@ -802,9 +802,7 @@ export function processUserChartData(
   }
 
   const toUsage = (rawValue: number): number =>
-    metric === 'quota'
-      ? Number((rawValue / quotaPerUnit).toFixed(4))
-      : rawValue
+    metric === 'quota' ? Number((rawValue / quotaPerUnit).toFixed(4)) : rawValue
 
   const emptyResult: ProcessedUserChartData = {
     spec_user_rank: {

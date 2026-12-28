@@ -63,6 +63,7 @@ const imageChannel: Channel = {
   models: 'gpt-4o',
   group: 'image',
   used_quota: 0,
+  used_tokens: 0,
   other_info: '',
   remark: '',
   max_input_tokens: 0,

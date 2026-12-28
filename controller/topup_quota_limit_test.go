@@ -373,12 +373,14 @@ func TestTopUpSettlement(t *testing.T) {
 		var items []struct {
 			Amount      float64 `json:"amount"`
 			CreditQuota int     `json:"credit_quota"`
+			Money       float64 `json:"money"`
 			TradeNo     string  `json:"trade_no"`
 		}
 		require.NoError(t, common.Unmarshal(history, &items))
 		require.Len(t, items, 1)
-		assert.Equal(t, 1.5, items[0].Amount)
+		assert.Equal(t, 1.0, items[0].Amount)
 		assert.Equal(t, 750000, items[0].CreditQuota)
+		assert.Equal(t, 1.5, items[0].Money)
 		assert.Equal(t, order.TradeNo, items[0].TradeNo)
 	}
 	common.QuotaPerUnit = 750000

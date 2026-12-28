@@ -16,8 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import assert from 'node:assert/strict'
-import { describe, test } from 'node:test'
+import { describe, expect, test } from 'vitest'
 
 import { aggregateModelUsage } from '../model-usage'
 
@@ -59,7 +58,7 @@ describe('model usage aggregation', () => {
       },
     ])
 
-    assert.deepEqual(rows, [
+    expect(rows).toEqual([
       {
         modelName: 'model-b',
         totalTokens: 60,

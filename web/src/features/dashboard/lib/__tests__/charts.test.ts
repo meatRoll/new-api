@@ -111,16 +111,31 @@ describe.each(cases)('dashboard $granularity chart chronology', (scenario) => {
     const original = structuredClone(data)
     const result = processChartData(data, scenario.granularity)
 
-    for (const key of ['spec_line', 'spec_area', 'spec_model_line'] as const) {
-      const values: Array<{ Time: string; rawQuota: number; Count: number }> =
+    for (const key of ['spec_line', 'spec_area'] as const) {
+      const values: Array<{ Time: string; rawQuota: number }> =
         result[key].data[0].values
       expect(values.map((row) => row.Time)).toEqual(scenario.labels)
-      expect(
-        values.map((row) =>
-          key === 'spec_model_line' ? row.Count : row.rawQuota / 500000
-        )
-      ).toEqual([11, 2, 3, 4, 5, 6, 7, 8])
+      expect(values.map((row) => row.rawQuota / 500000)).toEqual([
+        11, 2, 3, 4, 5, 6, 7, 8,
+      ])
     }
+    const modelLine: Array<{ Time: string; Count: number }> =
+      result.spec_model_line.data[0].values
+    expect(modelLine.map((row) => row.Time)).toEqual(scenario.labels)
+    expect(modelLine.map((row) => row.Count / 500000)).toEqual([
+      11, 2, 3, 4, 5, 6, 7, 8,
+    ])
+    const callsResult = processChartData(
+      data,
+      scenario.granularity,
+      undefined,
+      undefined,
+      'calls'
+    )
+    const callsLine: Array<{ Time: string; Count: number }> =
+      callsResult.spec_model_line.data[0].values
+    expect(callsLine.map((row) => row.Time)).toEqual(scenario.labels)
+    expect(callsLine.map((row) => row.Count)).toEqual([11, 2, 3, 4, 5, 6, 7, 8])
     expect(data).toEqual(original)
   })
 
@@ -142,15 +157,30 @@ describe.each(cases)('dashboard $granularity chart chronology', (scenario) => {
     const data = [unorderedUsage(scenario.start, scenario.interval)[0]]
     const result = processChartData(data, scenario.granularity)
 
-    for (const key of ['spec_line', 'spec_area', 'spec_model_line'] as const) {
-      const values: Array<{ Time: string; rawQuota: number; Count: number }> =
+    for (const key of ['spec_line', 'spec_area'] as const) {
+      const values: Array<{ Time: string; rawQuota: number }> =
         result[key].data[0].values
       expect(values.map((row) => row.Time)).toEqual(scenario.labels.slice(1))
-      expect(
-        values.map((row) =>
-          key === 'spec_model_line' ? row.Count : row.rawQuota / 500000
-        )
-      ).toEqual([0, 0, 0, 0, 0, 0, 8])
+      expect(values.map((row) => row.rawQuota / 500000)).toEqual([
+        0, 0, 0, 0, 0, 0, 8,
+      ])
     }
+    const modelLine: Array<{ Time: string; Count: number }> =
+      result.spec_model_line.data[0].values
+    expect(modelLine.map((row) => row.Time)).toEqual(scenario.labels.slice(1))
+    expect(modelLine.map((row) => row.Count / 500000)).toEqual([
+      0, 0, 0, 0, 0, 0, 8,
+    ])
+    const callsResult = processChartData(
+      data,
+      scenario.granularity,
+      undefined,
+      undefined,
+      'calls'
+    )
+    const callsLine: Array<{ Time: string; Count: number }> =
+      callsResult.spec_model_line.data[0].values
+    expect(callsLine.map((row) => row.Time)).toEqual(scenario.labels.slice(1))
+    expect(callsLine.map((row) => row.Count)).toEqual([0, 0, 0, 0, 0, 0, 8])
   })
 })

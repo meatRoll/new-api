@@ -1,6 +1,7 @@
 package model
 
 import (
+	"context"
 	"testing"
 
 	"github.com/QuantumNous/new-api/common"
@@ -75,13 +76,12 @@ func setupTokenStatsBatchTestState(t *testing.T) {
 	require.NoError(t, DB.Exec("DELETE FROM users").Error)
 	require.NoError(t, DB.Exec("DELETE FROM channels").Error)
 
-	// Clear any leftover batch store entries so batchUpdate() only flushes
+	// Clear any leftover batch store entries so flushBatch() only flushes
 	// data enqueued by this test.
-	for i := 0; i < BatchUpdateTypeCount; i++ {
-		batchUpdateLocks[i].Lock()
-		batchUpdateStores[i] = make(map[int]int)
-		batchUpdateLocks[i].Unlock()
-	}
+	batchUpdateMu.Lock()
+	batchUpdateStores = make(map[batchRow]batchDelta)
+	writingBatch = nil
+	batchUpdateMu.Unlock()
 
 	oldRedisEnabled := common.RedisEnabled
 	oldBatchUpdateEnabled := common.BatchUpdateEnabled
@@ -111,7 +111,9 @@ func TestBatchUpdateUserUsedTokens(t *testing.T) {
 	UpdateUserUsedQuotaAndRequestCount(user.Id, 200, 1500)
 
 	// Flush all batch stores to the DB (same package).
-	batchUpdate()
+	retryErr, commitErr := flushBatch(context.Background())
+	require.NoError(t, retryErr)
+	require.NoError(t, commitErr)
 
 	var got User
 	require.NoError(t, DB.First(&got, user.Id).Error)
@@ -137,7 +139,9 @@ func TestBatchUpdateChannelUsedTokens(t *testing.T) {
 	UpdateChannelUsedQuota(ch.Id, 200, 1500)
 
 	// Flush all batch stores to the DB (same package).
-	batchUpdate()
+	retryErr, commitErr := flushBatch(context.Background())
+	require.NoError(t, retryErr)
+	require.NoError(t, commitErr)
 
 	var got Channel
 	require.NoError(t, DB.First(&got, ch.Id).Error)
