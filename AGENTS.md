@@ -44,6 +44,8 @@ This is an AI API gateway/proxy built with Go. It aggregates 40+ upstream AI pro
 
 ## Rules
 
+**Fork upstream sync (mandatory read gate):** This repository is a long-lived fork of `QuantumNous/new-api` with private features. Any task that syncs, plans, rebases, merges, replays, or cherry-picks fork commits onto upstream, resolves upstream sync conflicts, consolidates the private commit stack, or moves/tags the fork `main` branch MUST first read `.agents/skills/upstream-sync/SKILL.md` in full with the file-read tool and follow it. Do not rely on memory or a summary of the workflow, and do not start with `git pull`, `git merge upstream/main`, or rewriting `main` before completing that skill's preflight and backup steps.
+
 ### Common Code Quality
 
 - New code should stay direct and readable. Prefer early returns, clear branches, and well-named local variables to deep nesting or layered control flow.
