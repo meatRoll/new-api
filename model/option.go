@@ -527,7 +527,10 @@ func updateOptionMap(key string, value string) (err error) {
 	case "PayAddress":
 		operation_setting.PayAddress = value
 	case "Chats":
-		err = setting.UpdateChatsByJsonString(value)
+		if err := setting.UpdateChatsByJsonString(value); err != nil {
+			return err
+		}
+		common.OptionMap[key] = setting.Chats2JsonString()
 	case "AutoGroups":
 		err = setting.UpdateAutoGroupsByJsonString(value)
 	case "MaxTokenAutoGroups":

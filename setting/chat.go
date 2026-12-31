@@ -1,7 +1,8 @@
 package setting
 
 import (
-	"encoding/json"
+	"slices"
+	"strings"
 
 	"github.com/QuantumNous/new-api/common"
 )
@@ -29,12 +30,6 @@ var Chats = []map[string]string{
 		"AQBot": "aqbot://providers?{aqbotConfig}",
 	},
 	{
-		"Lobe Chat 官方示例": "https://chat-preview.lobehub.com/?settings={\"keyVaults\":{\"openai\":{\"apiKey\":\"{key}\",\"baseURL\":\"{address}/v1\"}}}",
-	},
-	{
-		"AI as Workspace": "https://aiaw.app/set-provider?provider={\"type\":\"openai\",\"settings\":{\"apiKey\":\"{key}\",\"baseURL\":\"{address}/v1\",\"compatibility\":\"strict\"}}",
-	},
-	{
 		"AMA 问天": "ama://set-api-key?server={address}&key={key}",
 	},
 	{
@@ -43,12 +38,29 @@ var Chats = []map[string]string{
 }
 
 func UpdateChatsByJsonString(jsonString string) error {
-	Chats = make([]map[string]string, 0)
-	return json.Unmarshal([]byte(jsonString), &Chats)
+	presets := make([]map[string]string, 0)
+	if err := common.UnmarshalJsonStr(jsonString, &presets); err != nil {
+		return err
+	}
+	// Older installations may have saved the two retired key-import templates.
+	Chats = slices.DeleteFunc(presets, func(preset map[string]string) bool {
+		if len(preset) != 1 {
+			return false
+		}
+		for _, link := range preset {
+			switch strings.TrimSpace(link) {
+			case `https://chat-preview.lobehub.com/?settings={"keyVaults":{"openai":{"apiKey":"{key}","baseURL":"{address}/v1"}}}`,
+				`https://aiaw.app/set-provider?provider={"type":"openai","settings":{"apiKey":"{key}","baseURL":"{address}/v1","compatibility":"strict"}}`:
+				return true
+			}
+		}
+		return false
+	})
+	return nil
 }
 
 func Chats2JsonString() string {
-	jsonBytes, err := json.Marshal(Chats)
+	jsonBytes, err := common.Marshal(Chats)
 	if err != nil {
 		common.SysLog(common.LogText("error marshalling chats: %s", err.Error()))
 		return "[]"
