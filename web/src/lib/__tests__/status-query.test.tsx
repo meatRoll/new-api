@@ -21,6 +21,7 @@ import { cleanup, renderHook, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 
+import { useChatPresets } from '@/features/chat/hooks/use-chat-presets'
 import { useStatus } from '@/hooks/use-status'
 import { api } from '@/lib/api'
 import {
@@ -96,6 +97,37 @@ test('maps a legacy TOKENS display type to USD', () => {
     display_in_currency: false,
   })
   expect(mapped.currency?.quotaDisplayType).toBe('USD')
+})
+
+test('chat presets wait for server status when browser storage contains an old preset', async () => {
+  window.localStorage.setItem(
+    'status',
+    JSON.stringify({
+      chats: [{ 'Old web preset': 'https://chat.example.test/?key={key}' }],
+    })
+  )
+  apiClient.get = async () => ({
+    data: {
+      success: true,
+      data: {
+        chats: [
+          { 'Local client': 'localclient://import?key={key}' },
+          { 'Custom web preset': 'https://custom.example.test/chat' },
+        ],
+      },
+    },
+  })
+  const { result } = renderHook(() => useChatPresets(), {
+    wrapper: wrapper(createQueryClient()),
+  })
+
+  expect(result.current.chatPresets).toEqual([])
+  await waitFor(() =>
+    expect(result.current.chatPresets.map((preset) => preset.name)).toEqual([
+      'Local client',
+      'Custom web preset',
+    ])
+  )
 })
 
 describe('shared status query deduplication', () => {
